@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Youssef & Honey Bunny's Love Escape Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#ff7aa2;
+    --rose-deep:#ff4d79;
+    --gold:#ffd9a0;
+    --ink:#f7eef5;
+    --muted:rgba(247,238,245,.62);
+    --stroke:rgba(255,255,255,.13);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    min-height:100vh;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 12% -12%, #4a1638 0%, transparent 60%),
+      radial-gradient(820px 700px at 102% -4%, #2a1445 0%, transparent 55%),
+      radial-gradient(760px 760px at 50% 120%, #5c1b34 0%, transparent 62%),
+      #0d0610;
+    background-attachment:fixed;
+  }
+
+  #bg{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  .mute{
+    position:fixed; top:16px; right:16px; z-index:20;
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(255,255,255,.06); border:1px solid var(--stroke);
+    color:var(--ink); cursor:pointer; font-size:1rem;
+    display:grid; place-items:center;
+    backdrop-filter:blur(10px);
+    transition:background .2s, transform .15s;
+  }
+  .mute:hover{ background:rgba(255,255,255,.14); transform:scale(1.06); }
+
+  .wrap{
+    position:relative; z-index:2;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:22px;
+    padding:56px 18px 48px;
+  }
+
+  .progress{
+    display:flex; gap:11px; align-items:center;
+    opacity:0; transition:opacity .45s ease;
+  }
+  .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:rgba(255,255,255,.16);
+    transition:all .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .dot.done{ background:rgba(255,122,162,.55); }
+  .dot.active{
+    background:var(--rose);
+    transform:scale(1.2);
+    box-shadow:0 0 0 4px rgba(255,122,162,.15), 0 0 16px rgba(255,122,162,.75);
+  }
+
+  .screen{
+    display:none;
+    width:min(680px,100%);
+    padding:34px 30px 32px;
+    border-radius:26px;
+    border:1px solid var(--stroke);
+    background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
+    backdrop-filter:blur(22px) saturate(130%);
+    -webkit-backdrop-filter:blur(22px) saturate(130%);
+    box-shadow: 0 34px 90px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.09);
+  }
+  .screen.active{
+    display:block;
+    animation:rise .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(16px) scale(.985); }
+    to{ opacity:1; transform:none; }
+  }
+
+  .eyebrow{
+    margin:0 0 4px;
+    text-transform:uppercase;
+    letter-spacing:.3em;
+    font-size:.66rem;
+    font-weight:600;
+    color:var(--gold);
+    opacity:.85;
+  }
+
+  h1.title{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:clamp(2.5rem,9vw,3.9rem);
+    line-height:.96;
+    font-weight:700;
+    letter-spacing:-.015em;
+    margin:8px 0 16px;
+    background:linear-gradient(180deg,#ffffff 18%,#ffc2d6 62%,#ff8fab 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+
+  h2{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:clamp(1.65rem,5.5vw,2.25rem);
+    font-weight:600;
+    margin:12px 0 12px;
+    letter-spacing:-.01em;
+  }
+
+  .sub, .riddle{
+    color:var(--muted);
+    line-height:1.68;
+    font-size:.97rem;
+    margin:0 0 6px;
+  }
+  .riddle{
+    color:#eddcea;
+    font-size:1.03rem;
+    white-space:pre-wrap;
+  }
+
+  .chip{
+    display:inline-block;
+    font-size:.68rem; font-weight:600;
+    letter-spacing:.18em; text-transform:uppercase;
+    color:var(--rose);
+    padding:5px 13px;
+    border-radius:999px;
+    border:1px solid rgba(255,122,162,.35);
+    background:rgba(255,122,162,.08);
+  }
+
+  .tiny{ font-size:.78rem; color:rgba(247,238,245,.4); margin:18px 0 0; }
+
+  .btn{
+    font-family:inherit;
+    font-size:.95rem; font-weight:600; letter-spacing:.02em;
+    color:#fff;
+    padding:14px 30px;
+    border:none; border-radius:999px;
+    cursor:pointer;
+    background:linear-gradient(135deg,var(--rose) 0%, #d63f74 55%, #a62f63 100%);
+    box-shadow:0 12px 34px -10px rgba(255,77,121,.75);
+    transition:transform .15s ease, box-shadow .25s ease, filter .2s;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 18px 44px -12px rgba(255,77,121,.9); filter:brightness(1.06); }
+  .btn:active{ transform:translateY(0) scale(.98); }
+  .btn.small{ padding:13px 22px; font-size:.88rem; }
+
+  .input-row{ display:flex; gap:10px; margin-top:18px; }
+
+  input[type=text]{
+    width:100%;
+    padding:14px 16px;
+    font-family:inherit; font-size:1rem;
+    color:var(--ink);
+    background:rgba(0,0,0,.28);
+    border:1px solid var(--stroke);
+    border-radius:14px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=text]:focus{
+    border-color:rgba(255,122,162,.6);
+    box-shadow:0 0 0 4px rgba(255,122,162,.12);
+  }
+  input::placeholder{ color:rgba(247,238,245,.32); }
+
+  .msg{
+    min-height:1.35em;
+    font-size:.9rem;
+    line-height:1.5;
+    margin:14px 0 0;
+    color:var(--muted);
+    transition:color .2s;
+  }
+  .msg.ok{ color:#8ef0c0; }
+  .msg.bad{ color:#ff9aa8; }
+
+  .link{
+    display:inline-block;
+    margin-top:4px;
+    padding:8px 0;
+    background:none; border:none;
+    font-family:inherit; font-size:.84rem;
+    color:rgba(247,238,245,.5);
+    text-decoration:underline; text-underline-offset:4px;
+    cursor:pointer;
+    transition:color .2s;
+  }
+  .link:hover{ color:var(--rose); }
+
+  .hint{
+    font-size:.87rem;
+    line-height:1.6;
+    color:var(--gold);
+    max-height:0; opacity:0; overflow:hidden;
+    transition:max-height .4s ease, opacity .4s ease, margin .4s ease;
+    margin:0;
+  }
+  .hint.show{ max-height:140px; opacity:.92; margin-top:2px; }
+
+  .shake{ animation:shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); }
+    20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-7px); }
+    40%,60%{ transform:translateX(7px); }
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:22px 0 6px;
+  }
+  @media (max-width:540px){
+    .grid{ grid-template-columns:repeat(3,1fr); gap:8px; }
+  }
+
+  .card{
+    position:relative;
+    aspect-ratio:1;
+    padding:0;
+    border-radius:14px;
+    border:1px solid var(--stroke);
+    background:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.028));
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .18s ease, box-shadow .3s, border-color .3s, background .3s;
+  }
+  .card:hover{ transform:translateY(-2px); border-color:rgba(255,122,162,.4); }
+  .card span{
+    position:absolute; inset:0;
+    display:grid; place-items:center;
+    font-size:clamp(17px,4.4vw,27px);
+    transition:opacity .26s ease, transform .26s ease;
+  }
+  .card .back{ opacity:.45; font-size:.85rem; color:var(--rose); }
+  .card .front{ opacity:0; transform:scale(.55); }
+  .card.flipped .back{ opacity:0; }
+  .card.flipped .front{ opacity:1; transform:scale(1); }
+  .card.matched{
+    border-color:rgba(255,122,162,.55);
+    background:linear-gradient(160deg, rgba(255,122,162,.18), rgba(255,122,162,.045));
+    box-shadow:0 0 26px -6px rgba(255,122,162,.65);
+  }
+  .card.matched .back{ opacity:0; }
+  .card.matched .front{ opacity:1; transform:scale(1); }
+
+  .digits{
+    display:flex; gap:12px; justify-content:center;
+    margin:22px 0 4px;
+  }
+  .digits input{
+    width:58px; height:72px;
+    text-align:center;
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:1.75rem; font-weight:700;
+    color:var(--ink);
+    background:rgba(0,0,0,.3);
+    border:1px solid var(--stroke);
+    border-radius:16px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .digits input:focus{
+    border-color:rgba(255,122,162,.65);
+    box-shadow:0 0 0 4px rgba(255,122,162,.12);
+  }
+  @media (max-width:420px){
+    .digits input{ width:48px; height:62px; font-size:1.5rem; }
+    .digits{ gap:8px; }
+  }
+
+  .slots{
+    display:flex; gap:8px; justify-content:center;
+    flex-wrap:wrap;
+    margin:22px 0 18px;
+  }
+  .slot{
+    width:46px; height:54px;
+    display:grid; place-items:center;
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:1.25rem; font-weight:700;
+    border-radius:11px;
+    border:1px dashed rgba(255,255,255,.22);
+    color:transparent;
+    transition:all .2s ease;
+  }
+  .slot.filled{
+    border-style:solid;
+    border-color:rgba(255,122,162,.5);
+    background:rgba(255,122,162,.14);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .slot.filled:hover{ background:rgba(255,122,162,.26); }
+
+  .tiles{
+    display:flex; gap:10px; flex-wrap:wrap;
+    justify-content:center;
+  }
+  .tile{
+    width:52px; height:58px;
+    display:grid; place-items:center;
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:1.3rem; font-weight:700;
+    color:var(--ink);
+    background:linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
+    border:1px solid var(--stroke);
+    border-radius:12px;
+    cursor:pointer;
+    transition:transform .15s ease, background .2s, border-color .2s, opacity .2s;
+  }
+  .tile:hover{ transform:translateY(-3px); border-color:rgba(255,122,162,.5); }
+  .tile:active{ transform:translateY(-1px) scale(.96); }
+  .tile.used{ opacity:.16; pointer-events:none; }
+
+  .letter{
+    font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:1.13rem;
+    line-height:1.85;
+    white-space:pre-wrap;
+    color:#f2e3ef;
+    margin:10px 0 0;
+    padding-left:18px;
+    border-left:2px solid rgba(255,122,162,.32);
+    min-height:14em;
+    cursor:pointer;
+  }
+
+  .gallery{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:26px;
+  }
+  @media (min-width:640px){ .gallery{ grid-template-columns:repeat(3,1fr); } }
+
+  .photo{
+    margin:0;
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid var(--stroke);
+    background:rgba(0,0,0,.22);
+    opacity:0;
+    transform:translateY(14px);
+    animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .photo img{
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    display:block;
+    transition:transform .5s ease;
+  }
+  .photo:hover img{ transform:scale(1.07); }
+  .photo figcaption{
+    padding:9px 11px;
+    font-size:.76rem;
+    line-height:1.4;
+    color:var(--muted);
+  }
+
+  .burst{
+    position:fixed;
+    top:-46px;
+    z-index:6;
+    pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(112vh) rotate(420deg); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<button class="mute" id="muteBtn" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+
+<div class="wrap">
+  <div class="progress" id="progress" aria-hidden="true">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <main>
+
+    <!-- ============ INTRO ============ -->
+    <section class="screen active" id="screen-intro">
+      <p class="eyebrow">A little something for you</p>
+      <h1 class="title">The Love<br>Escape Room</h1>
+      <p class="sub">Four locks. Four memories. One letter waiting on the other side.</p>
+      <p class="sub">Take your time. There's no clock in here — only us.</p>
+      <div style="margin-top:26px">
+        <button class="btn" data-go="1">Begin →</button>
+      </div>
+      <p class="tiny">Made for <span id="recipientName">Honey Bunny</span>.</p>
+    </section>
+
+    <!-- ============ LEVEL 1 ============ -->
+    <section class="screen" id="screen-1">
+      <span class="chip">Lock 1 of 4</span>
+      <h2>Where It Began</h2>
+      <p class="riddle" id="riddle1"></p>
+      <div class="input-row">
+        <input type="text" id="answer1" placeholder="Type your answer…" autocomplete="off" spellcheck="false" aria-label="Your answer">
+        <button class="btn small" id="submit1">Unlock</button>
+      </div>
+      <p class="msg" id="msg1" role="status" aria-live="polite"></p>
+      <button class="link" id="hint1">Need a hint?</button>
+      <p class="hint" id="hintText1"></p>
+    </section>
+
+    <!-- ============ LEVEL 2 ============ -->
+    <section class="screen" id="screen-2">
+      <span class="chip">Lock 2 of 4</span>
+      <h2>Memory Match</h2>
+      <p class="sub" id="intro2"></p>
+      <div class="grid" id="matchGrid" role="grid" aria-label="Memory card grid"></div>
+      <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ============ LEVEL 3 ============ -->
+    <section class="screen" id="screen-3">
+      <span class="chip">Lock 3 of 4</span>
+      <h2>The Number Lock</h2>
+      <p class="riddle" id="riddle3"></p>
+      <div class="digits" id="digits3">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+      </div>
+      <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+      <button class="link" id="hint3">Need a hint?</button>
+      <p class="hint" id="hintText3"></p>
+    </section>
+
+    <!-- ============ LEVEL 4 ============ -->
+    <section class="screen" id="screen-4">
+      <span class="chip">Lock 4 of 4</span>
+      <h2>Unscramble the Promise</h2>
+      <p class="riddle" id="riddle4"></p>
+      <div class="slots" id="slots4" aria-label="Your answer"></div>
+      <div class="tiles" id="tiles4"></div>
+      <p class="msg" id="msg4" role="status" aria-live="polite"></p>
+      <button class="link" id="shuffle4">↻ Shuffle letters</button>
+      <button class="link" id="hint4" style="margin-left:16px">Need a hint?</button>
+      <p class="hint" id="hintText4"></p>
+    </section>
+
+    <!-- ============ FINAL ============ -->
+    <section class="screen" id="screen-final">
+      <p class="eyebrow">The last door opens</p>
+      <h2>For You, Honey Bunny</h2>
+      <div class="letter" id="letterText" title="Tap to finish the letter"></div>
+      <div class="gallery" id="gallery"></div>
+      <p class="tiny" id="signature"></p>
+      <div style="margin-top:26px">
+        <button class="btn small" id="replay">↺ Play again</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   1.  CONFIG  —  PERSONALIZED FOR YOUSSEF & HONEY BUNNY
+   ===================================================================== */
+const CONFIG = {
+
+  recipient: "Honey Bunny",
+  sender: "Yours, Youssef",
+
+  /* ---------- LOCK 1 : a typed riddle ---------- */
+  level1: {
+    riddle:
+      "I have shelves but I am not a library.\n" +
+      "I have steam but I am not a storm.\n" +
+      "We sat by the window there, and I forgot what I ordered —\n" +
+      "because I was too busy looking at you.\n\n" +
+      "Where did we first meet?",
+    answers: ["luna", "cafe luna", "luna cafe", "the luna cafe", "coffee", "cafe", "restaurant"],
+    hint: "It's a place to grab coffee or a bite. The name might be on a crooked sign above the door.",
+    success: "Yes. That little spot on the corner. I still remember the exact second you laughed."
+  },
+
+  /* ---------- LOCK 2 : memory match ---------- */
+  level2: {
+    intro: "Flip the cards. Find the pairs. Every match is a piece of us.",
+    pairs: [
+      { icon: "☕", caption: "Our first coffee" },
+      { icon: "💍", caption: "The Engagement" },
+      { icon: "🎶", caption: "Our song on repeat" },
+      { icon: "🌙", caption: "Talking till 3am" },
+      { icon: "✈️", caption: "Our next adventure" },
+      { icon: "💌", caption: "The love notes" }
+    ],
+    success: "Every pair found. Six memories — and I've got a thousand more."
+  },
+
+  /* ---------- LOCK 3 : a 4-digit code (30/05/2026) ---------- */
+  level3: {
+    riddle:
+      "Four digits guard this lock: the day and the month\n" +
+      "we promised each other forever.\n\n" +
+      "Two digits for the day, then two for the month.",
+    code: "3005",              // DDMM → 30 / 05
+    hint: "The special date is 30/05/2026. Day = 30, month = 05. So: 3 0 0 5.",
+    success: "30 / 05. The day the world stopped and started at the same time."
+  },
+
+  /* ---------- LOCK 4 : unscramble a word ---------- */
+  level4: {
+    riddle:
+      "Unscramble these letters.\n" +
+      "It's the promise I'm making you — right now, in front of everyone who ever reads this.",
+    word: "FOREVER",
+    hint: "Seven letters. Starts with F, ends with R. It's how long I'm staying.",
+    success: "Forever. That's the one."
+  },
+
+  /* ---------- THE LETTER ---------- */
+  letter:
+`My dearest Honey Bunny,
+
+If you're reading this, you've opened every lock — but here's the secret I've been keeping: you never needed a key. You've had it since the day we met.
+
+I built this little room because I wanted to watch you smile at a puzzle the way you smile at me when you think I'm not looking. That smile is the reason for all of this.
+
+Thank you for every ordinary Tuesday. For every terrible joke you laughed at anyway. For every time you reached for my hand without saying a word.
+
+Four locks, one letter — and one promise: I'm not going anywhere. I cannot wait for 30/05/2026 and every single day after that.
+
+Forever, and a little longer.`,
+
+  /* ---------- PHOTO GALLERY ----------
+     Save your images in the same folder as this file and name them 1.jpg, 2.jpg, etc. */
+  photos: [
+    { src: "1.jpg", caption: "The Proposal" },
+    { src: "2.jpg", caption: "Family" },
+    { src: "3.jpg", caption: "Together" },
+    { src: "4.jpg", caption: "By the pool" },
+    { src: "5.jpg", caption: "Selfie time" },
+    { src: "6.jpg", caption: "The Engagement Invitation" },
+    { src: "7.jpg", caption: "Mirror selfie" },
+    { src: "8.jpg", caption: "Cafe vibes" },
+    { src: "9.jpg", caption: "Smiles" }
+  ]
+};
+
+/* =====================================================================
+   2.  SMALL HELPERS
+   ===================================================================== */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const norm = s =>
+  (s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =====================================================================
+   3.  AUDIO
+   ===================================================================== */
+let muted = false;
+let actx  = null;
+
+function tone(freq, dur = 0.15, type = "sine", vol = 0.05, delay = 0) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime + delay;
+    const osc = actx.createOscillator();
+    const gain = actx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(actx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  } catch (e) { /* audio not available */ }
+}
+
+const sndClick   = () => tone(720, 0.06, "sine", 0.022);
+const sndFlip    = () => tone(560, 0.09, "triangle", 0.03);
+const sndMatch   = () => { tone(880, 0.14, "sine", 0.045); tone(1174, 0.18, "sine", 0.035, 0.07); };
+const sndWrong   = () => { tone(170, 0.16, "square", 0.032); tone(126, 0.2, "square", 0.028, 0.08); };
+const sndUnlock  = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.55, "sine", 0.045, i * 0.085));
+
+$("#muteBtn").addEventListener("click", e => {
+  muted = !muted;
+  e.currentTarget.textContent = muted ? "🔇" : "🔊";
+});
+
+/* =====================================================================
+   4.  BACKGROUND HEARTS
+   ===================================================================== */
+(function hearts() {
+  const canvas = $("#bg");
+  const ctx = canvas.getContext("2d");
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function makeHeart(fromBottom = true) {
+    return {
+      x: Math.random() * W,
+      y: fromBottom ? H + 40 + Math.random() * 120 : Math.random() * H,
+      size: 7 + Math.random() * 15,
+      speed: 0.22 + Math.random() * 0.75,
+      drift: (Math.random() - 0.5) * 0.45,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.07 + Math.random() * 0.2
+    };
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  const COUNT = window.innerWidth < 600 ? 16 : 28;
+  for (let i = 0; i < COUNT; i++) particles.push(makeHeart(false));
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+    for (const p of particles) {
+      p.y -= p.speed;
+      p.phase += 0.012;
+      p.x += Math.sin(p.phase) * p.drift;
+      if (p.y < -50) Object.assign(p, makeHeart(true));
+
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = "#ff8fab";
+      ctx.font = `${p.size}px serif`;
+      ctx.fillText("♥", p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  if (reduceMotion) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ff8fab";
+    particles.forEach(p => {
+      ctx.globalAlpha = p.alpha;
+      ctx.font = `${p.size}px serif`;
+      ctx.fillText("♥", p.x, p.y);
+    });
+    ctx.globalAlpha = 1;
+  } else {
+    frame();
+  }
+})();
+
+/* =====================================================================
+   5.  SCREEN NAVIGATION
+   ===================================================================== */
+const SCREENS = ["screen-intro", "screen-1", "screen-2", "screen-3", "screen-4", "screen-final"];
+let currentScreen = 0;
+
+function goTo(index) {
+  currentScreen = index;
+  $$(".screen").forEach(s => s.classList.remove("active"));
+  const el = document.getElementById(SCREENS[index]);
+  el.classList.add("active");
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  if (index === 5) startFinale();
+}
+
+function updateProgress() {
+  const bar = $("#progress");
+  bar.style.opacity = currentScreen === 0 ? "0" : "1";
+  $$(".dot", bar).forEach((dot, i) => {
+    const step = i + 1;
+    dot.classList.toggle("active", step === currentScreen);
+    dot.classList.toggle("done",   step <  currentScreen);
+  });
+}
+
+$$("[data-go]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    sndClick();
+    goTo(Number(btn.dataset.go));
+  });
+});
+
+/* =====================================================================
+   6.  LOCK 1
+   ===================================================================== */
+(function lock1() {
+  const input  = $("#answer1");
+  const submit = $("#submit1");
+  const msg    = $("#msg1");
+  const hint   = $("#hintText1");
+  let solved = false;
+
+  $("#riddle1").textContent = CONFIG.level1.riddle;
+
+  $("#hint1").addEventListener("click", () => {
+    sndClick();
+    hint.textContent = CONFIG.level1.hint;
+    hint.classList.toggle("show");
+  });
+
+  function check() {
+    if (solved) return;
+    const guess = norm(input.value);
+    if (!guess) return;
+
+    const correct = CONFIG.level1.answers.some(a => norm(a) === guess);
+
+    if (correct) {
+      solved = true;
+      sndUnlock();
+      msg.textContent = CONFIG.level1.success;
+      msg.className = "msg ok";
+      input.disabled = true;
+      submit.disabled = true;
+      setTimeout(() => goTo(2), 1600);
+    } else {
+      sndWrong();
+      msg.textContent = "Not quite… try again.";
+      msg.className = "msg bad";
+      input.classList.add("shake");
+      setTimeout(() => input.classList.remove("shake"), 520);
+      input.select();
+    }
+  }
+
+  submit.addEventListener("click", check);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+})();
+
+/* =====================================================================
+   7.  LOCK 2
+   ===================================================================== */
+let resetMatch = () => {};
+
+(function lock2() {
+  const grid = $("#matchGrid");
+  const msg  = $("#msg2");
+  $("#intro2").textContent = CONFIG.level2.intro;
+
+  resetMatch = function init() {
+    grid.innerHTML = "";
+    msg.textContent = "";
+    msg.className = "msg";
+
+    let matched = 0;
+    let flipped = [];
+    let locked  = false;
+
+    const totalPairs = CONFIG.level2.pairs.length;
+
+    const deck = [];
+    CONFIG.level2.pairs.forEach((pair, index) => {
+      deck.push({ pair: index, ...pair });
+      deck.push({ pair: index, ...pair });
+    });
+
+    shuffle(deck).forEach(cardData => {
+      const card = document.createElement("button");
+      card.className = "card";
+      card.type = "button";
+      card.dataset.pair = cardData.pair;
+      card.setAttribute("aria-label", "Hidden card");
+      card.innerHTML =
+        '<span class="back">♥</span>' +
+        '<span class="front">' + cardData.icon + "</span>";
+
+      card.addEventListener("click", () => onFlip(card, cardData));
+      grid.appendChild(card);
+    });
+
+    function onFlip(card, cardData) {
+      if (locked) return;
+      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+      card.classList.add("flipped");
+      sndFlip();
+      flipped.push({ card, cardData });
+
+      if (flipped.length < 2) return;
+
+      locked = true;
+      const [a, b] = flipped;
+
+      if (a.card.dataset.pair === b.card.dataset.pair) {
+        setTimeout(() => {
+          a.card.classList.add("matched");
+          b.card.classList.add("matched");
+          matched++;
+          flipped = [];
+          locked  = false;
+          sndMatch();
+
+          msg.textContent = "✓ " + a.cardData.caption;
+          msg.className = "msg ok";
+
+          if (matched === totalPairs) {
+            msg.textContent = CONFIG.level2.success;
+            setTimeout(() => { sndUnlock(); goTo(3); }, 1500);
+          }
+        }, 380);
+      } else {
+        setTimeout(() => {
+          a.card.classList.remove("flipped");
+          b.card.classList.remove("flipped");
+          flipped = [];
+          locked  = false;
+          sndWrong();
+        }, 780);
+      }
+    }
+  };
+
+  resetMatch();
+})();
+
+/* =====================================================================
+   8.  LOCK 3 (30/05/2026)
+   ===================================================================== */
+let resetDigits = () => {};
+
+(function lock3() {
+  const inputs = $$("#digits3 input");
+  const msg    = $("#msg3");
+  const hint   = $("#hintText3");
+  let solved = false;
+
+  $("#riddle3").textContent = CONFIG.level3.riddle;
+
+  resetDigits = function () {
+    solved = false;
+    inputs.forEach(i => { i.value = ""; i.disabled = false; });
+    msg.textContent = "";
+    msg.className = "msg";
+    hint.classList.remove("show");
+  };
+
+  $("#hint3").addEventListener("click", () => {
+    sndClick();
+    hint.textContent = CONFIG.level3.hint;
+    hint.classList.toggle("show");
+  });
+
+  function check() {
+    if (solved) return;
+    const code = inputs.map(i => i.value).join("");
+    if (code.length < 4) return;
+
+    if (code === CONFIG.level3.code) {
+      solved = true;
+      sndUnlock();
+      msg.textContent = CONFIG.level3.success;
+      msg.className = "msg ok";
+      inputs.forEach(i => (i.disabled = true));
+      setTimeout(() => goTo(4), 1600);
+    } else {
+      sndWrong();
+      msg.textContent = "The lock stays shut. Try a different combination.";
+      msg.className = "msg bad";
+      inputs.forEach(i => i.classList.add("shake"));
+      setTimeout(() => {
+        inputs.forEach(i => i.classList.remove("shake"));
+        inputs.forEach(i => (i.value = ""));
+        inputs[0].focus();
+      }, 520);
+    }
+  }
+
+  inputs.forEach((input, i) => {
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 1);
+      if (input.value && i < inputs.length - 1) inputs[i + 1].focus();
+      if (inputs.every(x => x.value)) check();
+    });
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !input.value && i > 0) {
+        inputs[i - 1].focus();
+        inputs[i - 1].value = "";
+      }
+      if (e.key === "Enter") check();
+    });
+
+    input.addEventListener("paste", e => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+      digits.split("").forEach((d, k) => { if (inputs[k]) inputs[k].value = d; });
+      if (digits.length === 4) check();
+      else if (inputs[digits.length]) inputs[digits.length].focus();
+    });
+  });
+})();
+
+/* =====================================================================
+   9.  LOCK 4
+   ===================================================================== */
+let resetTiles = () => {};
+
+(function lock4() {
+  const WORD   = CONFIG.level4.word.toUpperCase();
+  const slots  = $("#slots4");
+  const tilesEl = $("#tiles4");
+  const msg    = $("#msg4");
+  const hint   = $("#hintText4");
+
+  $("#riddle4").textContent = CONFIG.level4.riddle;
+
+  let chosen = [];
+  let solved = false;
+  let tileOrder = [];
+
+  function renderTiles() {
+    tilesEl.innerHTML = "";
+    tileOrder.forEach(id => {
+      const letter = WORD[id];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile";
+      btn.dataset.id = id;
+      btn.textContent = letter;
+      if (chosen.some(c => c.id === id)) btn.classList.add("used");
+      btn.addEventListener("click", () => pick(id));
+      tilesEl.appendChild(btn);
+    });
+  }
+
+  function renderSlots() {
+    slots.innerHTML = "";
+    for (let i = 0; i < WORD.length; i++) {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      const picked = chosen[i];
+      if (picked) {
+        slot.classList.add("filled");
+        slot.textContent = picked.letter;
+        slot.title = "Remove this letter";
+        slot.addEventListener("click", () => unpick(i));
+      } else {
+        slot.textContent = "·";
+      }
+      slots.appendChild(slot);
+    }
+  }
+
+  function pick(id) {
+    if (solved || chosen.some(c => c.id === id)) return;
+    sndClick();
+    chosen.push({ id, letter: WORD[id] });
+    renderTiles();
+    renderSlots();
+    if (chosen.length === WORD.length) check();
+  }
+
+  function unpick(index) {
+    if (solved) return;
+    sndClick();
+    chosen.splice(index, 1);
+    renderTiles();
+    renderSlots();
+    msg.textContent = "";
+    msg.className = "msg";
+  }
+
+  function check() {
+    const guess = chosen.map(c => c.letter).join("");
+    if (guess === WORD) {
+      solved = true;
+      sndUnlock();
+      msg.textContent = CONFIG.level4.success;
+      msg.className = "msg ok";
+      setTimeout(() => goTo(5), 1600);
+    } else {
+      sndWrong();
+      msg.textContent = "That's not the word. Try again.";
+      msg.className = "msg bad";
+      slots.classList.add("shake");
+      setTimeout(() => {
+        slots.classList.remove("shake");
+        chosen = [];
+        renderTiles();
+        renderSlots();
+      }, 560);
+    }
+  }
+
+  resetTiles = function () {
+    solved = false;
+    chosen = [];
+    msg.textContent = "";
+    msg.className = "msg";
+    hint.classList.remove("show");
+    tileOrder = shuffle(WORD.split("").map((_, i) => i));
+    renderTiles();
+    renderSlots();
+  };
+
+  $("#shuffle4").addEventListener("click", () => {
+    sndClick();
+    tileOrder = shuffle(tileOrder);
+    renderTiles();
+  });
+
+  $("#hint4").addEventListener("click", () => {
+    sndClick();
+    hint.textContent = CONFIG.level4.hint;
+    hint.classList.toggle("show");
+  });
+
+  resetTiles();
+})();
+
+/* =====================================================================
+   10. FINALE
+   ===================================================================== */
+let finaleStarted = false;
+
+function startFinale() {
+  if (finaleStarted) return;
+  finaleStarted = true;
+
+  sndUnlock();
+  buildGallery();
+  setTimeout(heartBurst, 350);
+  setTimeout(() => typeLetter(), 600);
+}
+
+function buildGallery() {
+  const gal = $("#gallery");
+  gal.innerHTML = "";
+
+  CONFIG.photos.forEach((photo, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "photo";
+    fig.style.animationDelay = (0.55 + i * 0.13) + "s";
+
+    const img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = photo.caption || "A memory of us";
+    fig.appendChild(img);
+
+    const cap = document.createElement("figcaption");
+    cap.textContent = photo.caption || "";
+    fig.appendChild(cap);
+
+    gal.appendChild(fig);
+  });
+
+  $("#signature").textContent = "— " + CONFIG.sender;
+}
+
+function typeLetter() {
+  const el = $("#letterText");
+  const text = CONFIG.letter;
+  el.textContent = "";
+
+  if (reduceMotion) {
+    el.textContent = text;
+    return;
+  }
+
+  let i = 0;
+  let timer = null;
+
+  function finish() {
+    clearInterval(timer);
+    el.textContent = text;
+    el.removeEventListener("click", finish);
+  }
+
+  el.addEventListener("click", finish);
+
+  timer = setInterval(() => {
+    el.textContent += text[i] || "";
+    i++;
+    if (i % 3 === 0) tone(1200 + Math.random() * 300, 0.03, "sine", 0.012);
+    if (i >= text.length) finish();
+  }, 26);
+}
+
+function heartBurst() {
+  if (reduceMotion) return;
+  const glyphs = ["♥", "♡", "❤", "💖", "✿"];
+  const colors = ["#ff7aa2", "#ff4d79", "#ffd9a0", "#ffb3c6", "#ff9aa8"];
+
+  for (let i = 0; i < 46; i++) {
+    const h = document.createElement("span");
+    h.className = "burst";
+    h.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 12 + Math.random() * 24 + "px";
+    h.style.color = colors[Math.floor(Math.random() * colors.length)];
+    h.style.animationDuration = 2.6 + Math.random() * 2.6 + "s";
+    h.style.animationDelay = Math.random() * 0.9 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+}
+
+/* =====================================================================
+   11. REPLAY
+   ===================================================================== */
+$("#replay").addEventListener("click", () => {
+  sndClick();
+  const a1 = $("#answer1");
+  a1.value = "";
+  a1.disabled = false;
+  $("#submit1").disabled = false;
+  $("#msg1").textContent = "";
+  $("#msg1").className = "msg";
+  $("#hintText1").classList.remove("show");
+
+  resetMatch();
+  resetTiles();
+  resetDigits();
+
+  finaleStarted = false;
+  $("#gallery").innerHTML = "";
+  $("#letterText").textContent = "";
+  $("#signature").textContent = "";
+
+  goTo(0);
+});
+
+/* =====================================================================
+   12. INIT
+   ===================================================================== */
+$("#recipientName").textContent = CONFIG.recipient;
+updateProgress();
+</script>
+</body>
+</html>
